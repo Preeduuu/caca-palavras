@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<meta name="description" content="Caça-palavras para jogar sozinho ou com os amigos.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Caça-palavras</title>
+<meta name="claude:search" content="Jogo de caça-palavras em português. A pessoa escolhe tema e dificuldade, arrasta o dedo sobre as letras para achar as palavras (retas, na diagonal e com curva), faz o desafio do dia ou joga com amigos por código de sala. Tem jeito de revistinha de banca, com dez capas desenhadas, como Cerejeira, Laços, Futebol e Espaço, nota no fim e carimbos. Também chamado de word search ou sopa de letras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Libre+Franklin:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/telas.css">
+<link rel="stylesheet" href="css/partida.css">
+</head>
+<body>
+
+<!-- treme de leve o contorno, como tinta no papel (usado em css/base.css) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="nanquim"><feTurbulence baseFrequency=".022" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="marcador" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3.500"/></filter>
+</svg>
+
+<!-- ==================== início: a capa da revistinha ==================== -->
+<section class="tela" id="inicio">
+  <div class="capa">
+    <nav class="faixa">
+      <button id="bVisual">Trocar capa</button>
+      <button id="bProgresso">Progresso</button>
+      <button id="bConfig">Ajustes</button>
+    </nav>
+    <h1 class="titulo" id="titulo" aria-label="Caça-palavras"><span aria-hidden="true">Caça</span><span aria-hidden="true">Palavras</span></h1>
+    <button class="selo" id="bDesafio">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path id="estouro"/></svg>
+      <span><b>Desafio do dia</b><small id="desafioTxt"></small></span>
+    </button>
+    <div class="cena" data-cena></div>
+  </div>
+  <div class="miolo">
+    <button class="campo" data-tema><span>Tema</span><b class="temaNome"></b></button>
+    <div class="opcoes nivel" role="group" aria-label="Dificuldade"></div>
+    <button class="resumo" data-montar hidden></button>
+    <button class="btn grande" id="bJogar">Jogar</button>
+    <button class="campo" id="bContinuar" hidden><span>Continuar</span><b id="continuarTxt"></b></button>
+    <button class="campo" id="bAmigos"><span>Jogar com amigos</span><b>Abrir sala</b></button>
+    <nav class="links" id="links" aria-label="Sobre o jogo"><a href="como-jogar.html">Como jogar</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a></nav>
+    <aside class="anuncio" data-anuncio hidden></aside>
+  </div>
+</section>
+
+<!-- ==================== amigos e sala ==================== -->
+<section class="tela estreita" id="amigos">
+  <div class="capa lado" aria-hidden="true"><p class="titulo"><span>Chama</span><span>a galera</span></p><div class="cena" data-cena></div></div>
+  <header class="topo"><h2>Jogar com amigos</h2><button class="texto" data-volta>Voltar</button></header>
+  <div class="bloco">
+    <label>Seu nome<input id="nome" maxlength="14" autocomplete="nickname" placeholder="Como te chamam?"></label>
+    <button class="btn" id="bCriar">Criar sala</button>
+  </div>
+  <p class="nota">ou entre na sala de um amigo</p>
+  <form class="bloco" id="fEntrar">
+    <label>Código da sala<input id="cod" class="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="····"></label>
+    <button class="btn claro" id="bEntrar">Entrar</button>
+  </form>
+  <div class="cena rodape" data-cena></div>
+</section>
+
+<section class="tela estreita" id="sala">
+  <div class="capa lado" aria-hidden="true"><p class="titulo"><span>Chama</span><span>a galera</span></p><div class="cena" data-cena></div></div>
+  <header class="topo"><h2>Sala</h2><button class="texto" data-volta>Sair</button></header>
+  <div class="bloco">
+    <p class="nota">Código da sala</p>
+    <div class="codigo" id="salaCod"></div>
+    <button class="btn claro" id="bConvidar">Convidar amigos</button>
+  </div>
+  <div class="bloco"><ul class="pessoas" id="salaGente"></ul></div>
+  <div class="bloco" id="salaCfg">
+    <button class="campo" data-tema><span>Tema</span><b class="temaNome"></b></button>
+    <div class="opcoes nivel" role="group" aria-label="Dificuldade"></div>
+    <button class="resumo" data-montar hidden></button>
+  </div>
+  <button class="btn grande" id="bComecar">Começar</button>
+  <p class="nota" id="salaTxt" role="status"></p>
+  <div class="cena rodape" data-cena></div>
+</section>
+
+<!-- ==================== partida ==================== -->
+<section class="tela" id="jogo">
+  <header class="barra">
+    <button class="texto" id="bSair">Sair</button>
+    <div><b id="tempo">0:00</b><small id="onde"></small></div>
+    <button class="texto" id="bDica" aria-label="Dica: mostra onde começa uma palavra e soma 10 segundos">Dica</button>
+  </header>
+  <div class="rivais" id="rivais"></div>
+  <p class="instrucao" id="instrucao" role="status"></p>
+  <div class="quadro" id="quadro" tabindex="0" role="application" aria-label="Grade de letras. Use as setas para andar e Enter para marcar: só o começo e o fim se a palavra for reta, ou letra por letra se ela fizer curva.">
+    <svg class="riscos" id="riscos" preserveAspectRatio="none"></svg>
+    <svg id="traco" preserveAspectRatio="none"></svg>
+    <div class="letras" id="letras" aria-hidden="true"></div>
+    <svg class="caneta" id="mao" viewBox="0 0 60 60" aria-hidden="true" hidden><path d="M3 57l5-17L40 8l12 12-32 32z" fill="#2456c7" stroke="#10131f" stroke-width="2.500" stroke-linejoin="round"/><path d="M3 57l5-17 12 12z" fill="#fff" stroke="#10131f" stroke-width="2.500" stroke-linejoin="round"/><path d="M34 14l12 12" stroke="#10131f" stroke-width="2.500"/></svg>
+    <div class="elogio" id="elogio" role="status"></div>
+  </div>
+  <ul class="lista" id="lista" aria-label="Palavras para achar"></ul>
+  <button class="btn claro" id="bPular">Pular</button>
+  <div class="cena rodape" data-cena></div>
+</section>
+
+<!-- ==================== janelas ==================== -->
+<dialog id="dTema" aria-labelledby="temaT">
+  <header class="topo"><h2 id="temaT">Escolha o tema</h2><button class="texto" data-fecha>Fechar</button></header>
+  <div class="temas" id="temas"></div>
+</dialog>
+
+<dialog id="dVisual" class="larga" aria-labelledby="visualT">
+  <header class="topo"><h2 id="visualT">Escolha a capa</h2><button class="texto" data-fecha>Fechar</button></header>
+  <div class="visuais" id="visuais"></div>
+</dialog>
+
+<dialog id="dMontar" aria-labelledby="montarT">
+  <header class="topo"><h2 id="montarT">Montar partida</h2></header>
+  <div class="op"><b>Tamanho da grade</b><div class="opcoes" data-op="n" role="group" aria-label="Tamanho da grade"></div></div>
+  <div class="op"><b>Quantas palavras</b><div class="opcoes" data-op="q" role="group" aria-label="Quantas palavras"></div></div>
+  <div class="op"><b>Tempo</b><div class="opcoes" data-op="min" role="group" aria-label="Tempo"></div></div>
+  <div class="op chaves">
+    <button class="chave" data-ch="curva" role="switch">Palavras quebradas</button>
+    <button class="chave" data-ch="diag" role="switch">Palavras na diagonal</button>
+    <button class="chave" data-ch="tras" role="switch">De trás para frente</button>
+  </div>
+  <button class="btn" data-fecha>Pronto</button>
+</dialog>
+
+<dialog id="dConfig" aria-labelledby="configT">
+  <header class="topo"><h2 id="configT">Configurações</h2></header>
+  <div class="op chaves">
+    <button class="chave" id="c-som" role="switch">Som</button>
+    <button class="chave" id="c-vib" role="switch">Vibração</button>
+    <button class="chave" id="c-letrao" role="switch">Letras maiores</button>
+  </div>
+  <div class="op"><label>Seu nome<input id="c-nome" maxlength="14" autocomplete="nickname" placeholder="Aparece para os amigos"></label></div>
+  <button class="btn claro" id="bAjuda">Como jogar</button>
+  <button class="btn" data-fecha>Pronto</button>
+</dialog>
+
+<dialog id="dProgresso" aria-labelledby="progressoT">
+  <header class="topo"><h2 id="progressoT">Seu progresso</h2><button class="texto" data-fecha>Fechar</button></header>
+  <div class="semana" id="semana"></div>
+  <div class="numeros" id="numeros"></div>
+  <h3 id="medalhasT"></h3>
+  <ul class="medalhas" id="medalhas"></ul>
+</dialog>
+
+<dialog id="dFim" class="centro" data-fixa aria-labelledby="fimT">
+  <h2 id="fimT"></h2>
+  <div class="correcao" id="fimNota"></div>
+  <ul class="criterios" id="fimEstrelas"></ul>
+  <p id="fimTxt" class="nota"></p>
+  <ul class="medalhas novas" id="fimMedalhas"></ul>
+  <ul class="pessoas" id="fimGente"></ul>
+  <button class="btn grande" id="fimDe"></button>
+  <button class="btn claro" id="fimMandar">Compartilhar</button>
+  <button class="btn claro" id="fimInicio">Início</button>
+</dialog>
+
+<dialog id="dSair" class="centro" aria-labelledby="sairT">
+  <h2 id="sairT">Sair da partida?</h2>
+  <p class="nota">Seus amigos continuam jogando sem você.</p>
+  <button class="btn" data-fecha>Continuar jogando</button>
+  <button class="btn claro" id="sairSim">Sair</button>
+</dialog>
+
+<div class="aviso" id="aviso" role="status"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
