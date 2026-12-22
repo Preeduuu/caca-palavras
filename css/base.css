@@ -1,0 +1,98 @@
+/* Peças usadas em todas as telas. O jogo é uma revistinha de caça-palavras: papel, tinta, caneta e marca-texto.
+   As cores chegam de js/visuais.js; estas são as da capa Clássico. */
+:root {
+  --ceu: #ffd23f; --chao: #3d7bd9; --papel: #fff; --tinta: #121212; --suave: #5f5f5f;
+  --linha: #e2dfd5; --ficha: #f0eee7; --botao: #cf2a27; --no-botao: #fff; --marca: #ff9a62; --nanquim: #121212;
+  --titulo: "Libre Franklin"; --titulo-peso: 900; --titulo-caixa: uppercase; --forca-marca: .85;
+  --caneta: #d3202a; --foco: #3d6bff;
+  --letra-titulo: var(--titulo), "Libre Franklin", system-ui, sans-serif;
+  --letra-caneta: "Caveat Brush", "Comic Sans MS", cursive;
+  /* fibras do papel */
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.4'/%3E%3C/svg%3E");
+  /* círculo feito a caneta em volta da opção escolhida */
+  --circulo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M62 4C30-1 5 9 3 25c-1 15 22 22 48 21 28-1 47-9 46-23C96 8 68 2 38 6' fill='none' stroke='%23000' stroke-width='2.700' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --certo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M4 17c3 2 5 5 7 9C15 16 20 8 28 3' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[style*="color-scheme: dark"] { --caneta: #ff8d85; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, dialog, .miolo, .lista { scrollbar-width: thin; scrollbar-color: var(--tinta) transparent; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--papel) var(--grao); color: var(--tinta); font: 500 16px/1.45 "Libre Franklin", system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h2 { font: var(--titulo-peso) 30px/1 var(--letra-titulo); text-wrap: balance; }
+h3 { font-size: 18px; font-weight: 800; border-bottom: 2px solid var(--tinta); padding-bottom: 4px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- botões ---------- */
+.btn { position: relative; isolation: isolate; width: 100%; min-height: 52px; padding: 0 18px; color: var(--no-botao); font-weight: 800; font-size: 18px; }
+/* recortado à mão: nenhum lado é bem reto */
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--botao); clip-path: polygon(0 5%, 34% 0, 71% 3%, 100% 1%, 99.3% 52%, 100% 96%, 63% 100%, 28% 97%, .6% 100%, .9% 46%); }
+.btn.grande { min-height: 70px; font: var(--titulo-peso) 38px/1 var(--letra-titulo); text-transform: var(--titulo-caixa); }
+.btn.claro { color: var(--tinta); }
+.btn.claro::before { background: none; clip-path: none; border: 2px solid var(--tinta); }
+dialog .btn.grande { min-height: 62px; font-size: 31px; }
+.btn:active { translate: 0 2px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.texto { min-height: 44px; padding: 0 4px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ---------- escolhas: a escolhida é circulada a caneta ---------- */
+.opcoes { display: flex; justify-content: space-between; gap: 2px; }
+.opcoes button { position: relative; min-height: 46px; padding: 0 13px; font-weight: 600; }
+.opcoes [aria-pressed=true], .temas [aria-pressed=true] { font-weight: 800; }
+.opcoes [aria-pressed=true]::after, .temas [aria-pressed=true]::after, .visuais [aria-pressed=true]::after {
+  content: ""; position: absolute; inset: 3px 0; background: var(--caneta); -webkit-mask: var(--circulo) 0 0/100% 100%; mask: var(--circulo) 0 0/100% 100%; pointer-events: none;
+}
+/* linha de sumário: nome, pontinhos, valor */
+.campo { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 48px; padding: 11px 0; text-align: left; font-size: 17px; }
+.campo::before { content: ""; order: 2; flex: 1; min-width: 14px; border-bottom: 2.5px dotted currentColor; opacity: .5; }
+.campo span { order: 1; font-weight: 600; }
+.campo b { order: 3; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* caixinha para marcar */
+.chave { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; font-weight: 600; font-size: 17px; text-align: left; }
+.chave::before { content: ""; width: 24px; height: 24px; border: 2px solid var(--tinta); flex: none; }
+.chave { position: relative; }
+.chave[aria-checked=true]::after { content: ""; position: absolute; left: 1px; top: 4px; width: 33px; height: 33px; background: var(--caneta); -webkit-mask: var(--certo) center/contain no-repeat; mask: var(--certo) center/contain no-repeat; }
+label { font-weight: 700; display: grid; gap: 2px; }
+input { width: 100%; min-height: 50px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--tinta); border-radius: 0; background: none; font: 400 27px/1 var(--letra-caneta); }
+input::placeholder { color: var(--suave); opacity: .8; }
+
+.bloco { display: grid; gap: 14px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; }
+.nota { color: var(--suave); font-size: 16px; }
+.cena { position: relative; pointer-events: none; overflow: hidden; }
+/* sobra um pouco de cada lado para o tremido não aparecer na borda */
+.cena svg { position: absolute; left: -10px; bottom: -8px; width: calc(100% + 20px); height: calc(100% + 8px); filter: url(#nanquim); }
+
+/* ---------- janelas: folhas soltas ---------- */
+dialog {
+  border: 2.5px solid var(--nanquim); padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); background: var(--papel) var(--grao); color: var(--tinta);
+  width: min(430px, calc(100vw - 20px)); max-height: 92dvh; overflow: hidden auto; overscroll-behavior: contain;
+}
+dialog.larga { width: min(760px, calc(100vw - 20px)); }
+dialog::backdrop { background: #000a; }
+dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; animation: entra .2s ease-out; }
+@keyframes entra { from { opacity: 0; transform: translateY(18px) rotate(-.8deg); } }
+.op { display: grid; gap: 2px; }
+.op > b { font-weight: 700; }
+
+.aviso {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9;
+  background: var(--tinta); color: var(--papel); padding: 10px 16px; font-weight: 600; text-align: center;
+  width: max-content; max-width: calc(100vw - 32px); opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.aviso.on { opacity: 1; }
+/* ---------- rodapé e anúncio ---------- */
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; margin-top: 10px; }
+.links a { color: var(--suave); font-size: 15px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 3px; }
+/* longe dos botões, para ninguém tocar sem querer */
+.anuncio { margin: 44px auto 0; width: 100%; text-align: center; }
+.anuncio small { display: block; font-size: 13px; color: var(--suave); }
+.anuncio ins { display: block; min-height: 100px; }
+.anuncio:has([data-ad-status=unfilled]) { display: none; }
+.confete { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 8; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
