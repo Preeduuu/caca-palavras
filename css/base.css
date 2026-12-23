@@ -33,7 +33,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--botao); clip-path: polygon(0 5%, 34% 0, 71% 3%, 100% 1%, 99.3% 52%, 100% 96%, 63% 100%, 28% 97%, .6% 100%, .9% 46%); }
 .btn.grande { min-height: 70px; font: var(--titulo-peso) 38px/1 var(--letra-titulo); text-transform: var(--titulo-caixa); }
 .btn.claro { color: var(--tinta); }
-.btn.claro::before { background: none; clip-path: none; border: 2px solid var(--tinta); }
+.btn.claro::before { background: var(--tinta); }
+.btn.claro::after { content: ""; position: absolute; inset: 2.5px; z-index: -1; background: var(--papel); clip-path: polygon(.2% 3%, 34% 0, 71% 4%, 99.8% 1%, 99.4% 52%, 100% 97%, 63% 100%, 28% 96%, 0 99%, .5% 46%); }
+a.btn { display: grid; place-items: center; text-decoration: none; }
+.dupla { display: flex; gap: 12px; }
+.dupla .btn { flex: 1; min-width: 0; padding: 0 8px; }
 dialog .btn.grande { min-height: 62px; font-size: min(31px, 7.2vw); }
 .btn:active { translate: 0 2px; }
 .btn:disabled { opacity: .4; cursor: default; }

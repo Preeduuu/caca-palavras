@@ -11,6 +11,7 @@
 .barra b { display: block; font-size: 25px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .barra .acabando { color: var(--caneta); }
 .barra small { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra .qual::after { content: ", "; }
 .rivais { display: flex; gap: 2px 16px; flex-wrap: wrap; justify-content: center; font-weight: 600; }
 .rivais span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rivais .eu { font-weight: 800; background: linear-gradient(transparent 55%, var(--marca) 0 95%, transparent 0); }
@@ -56,28 +57,70 @@
 .lista .ok::after { content: ""; position: absolute; left: -3px; right: -4px; top: 50%; height: 5px; background: var(--cor); rotate: -1.5deg; animation: risca .25s ease-out; transform-origin: left; mix-blend-mode: normal; opacity: .85; }
 @keyframes risca { from { transform: scaleX(0); } }
 
-/* ---------- tela deitada: grade de um lado, palavras do outro ---------- */
+/* ---------- tela deitada: a revista aberta sobre o cenário da capa ---------- */
 @media (min-width: 680px) and (min-aspect-ratio: 6/5) {
   #jogo.on:not([data-modo=treino]) {
-    --lado: min(calc(100dvh - 48px), 58vw, 760px);
-    display: grid; grid-template-columns: var(--lado) minmax(220px, 400px); grid-template-rows: auto auto minmax(0, 1fr) auto;
-    height: 100dvh; justify-content: center; column-gap: 34px; padding-block: calc((100dvh - var(--lado)) / 2); /* a coluna tem a altura da grade */
+    --folha: min(calc(100dvh - clamp(16px, 9dvh, 90px)), 900px);
+    --margem: clamp(12px, 3.2dvh, 28px);
+    --lado: min(calc(var(--folha) - 2 * var(--margem)), 56vw);
+    --coluna: clamp(270px, 31vw, 440px);
+    display: grid; isolation: isolate; height: 100dvh; gap: 0;
+    --altura: calc(var(--lado) + 2 * var(--margem)); --sobra: calc(100dvh - var(--altura));
+    padding: calc(var(--sobra) - var(--pe)) 0 var(--pe); --pe: min(14px, var(--sobra) / 2);
+    grid-template-columns: calc(var(--lado) + 2 * var(--margem)) calc(var(--coluna) / 2) calc(var(--coluna) / 2);
+    justify-content: center; align-items: stretch; grid-template-rows: auto auto minmax(0, 1fr) auto;
+    background: var(--ceu);
   }
-  #jogo:not([data-modo=treino]) > * { width: auto; grid-column: 2; }
-  #jogo:not([data-modo=treino]) .quadro { grid-column: 1; grid-row: 1 / 5; align-self: center; height: calc(var(--lado) - 12px); }
-  /* a grade ocupa a altura toda: o recado aparece ao lado dela */
-  #jogo:not([data-modo=treino]) .elogio { left: calc(100% + 40px); bottom: 4px; translate: none; max-width: 300px; }
-  .rivais { grid-row: 2; justify-content: flex-start; }
-  .lista { grid-row: 3; align-self: start; max-height: 100%; overflow: auto; columns: 2; font-size: clamp(17px, 2.9dvh, 25px); }
-  .lista li { padding-block: clamp(3px, .8dvh, 8px); }
-  #jogo:not([data-modo=treino]) .rodape { position: relative; inset: auto; z-index: 0; grid-row: 4; height: auto; aspect-ratio: 2; background: var(--ceu); border: 2.5px solid var(--nanquim); }
-  /* mostra o miolo do desenho inteiro e deixa céu em cima */
-  #jogo:not([data-modo=treino]) .rodape svg { height: auto; aspect-ratio: 2.7; }
+  #jogo:not([data-modo=treino])::after {
+    content: ""; position: absolute; inset: 0; z-index: -3; background: radial-gradient(circle, var(--marca) 1.7px, transparent 2px) 0 0/7px 7px; opacity: .5;
+    -webkit-mask: linear-gradient(transparent 20%, #000 95%); mask: linear-gradient(transparent 20%, #000 95%);
+  }
+  #jogo:not([data-modo=treino]) .rodape { z-index: -2; height: 25vw; }
+  /* as duas páginas: a dobra no meio e as folhas de baixo aparecendo na beirada */
+  #jogo:not([data-modo=treino])::before {
+    content: ""; grid-area: 1 / 1 / -1 / -1; z-index: -1; border: 2.5px solid var(--nanquim);
+    box-shadow: 0 5px 0 -1px var(--papel), 0 6px 0 1px var(--nanquim), 0 12px 0 -1px var(--papel), 0 13px 0 1px var(--nanquim);
+    --dobra: calc(var(--lado) + 2 * var(--margem));
+    background: linear-gradient(90deg, transparent calc(var(--dobra) - 34px), #0002 calc(var(--dobra) - 2px), #0005 var(--dobra), #0001 calc(var(--dobra) + 5px), transparent calc(var(--dobra) + 40px)), var(--grao), var(--papel);
+  }
+  #jogo:not([data-modo=treino]) > * { width: auto; margin-inline: calc(var(--margem) + 8px) var(--margem); }
+  #jogo:not([data-modo=treino]) > .cena { margin: 0; }
+  #jogo:not([data-modo=treino]) .quadro { grid-area: 1 / 1 / -1 / 2; margin: calc(var(--margem) + 6px); width: calc(var(--lado) - 12px); height: calc(var(--lado) - 12px); }
+
+  /* página da direita: tema como título da matéria, palavras no meio e os botões no pé */
+  #jogo:not([data-modo=treino]) .barra { display: contents; }
+  #jogo:not([data-modo=treino]) .barra > div { grid-area: 1 / 2 / 2 / 4; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; margin: calc(var(--margem) + 2px) var(--margem) 0 calc(var(--margem) + 8px); padding-bottom: 8px; border-bottom: 3px solid var(--tinta); }
+  .barra small { display: contents; }
+  .barra .qual { grid-area: 1 / 1 / 2 / 3; font: var(--titulo-peso) clamp(24px, min(6.4dvh, 3.5vw), 50px)/1 var(--letra-titulo); text-transform: var(--titulo-caixa); white-space: normal; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: .22em; }
+  .barra .qual::after { content: none; }
+  .barra b { grid-area: 2 / 2; font-size: clamp(22px, 4dvh, 32px); }
+  #ondeQtd { grid-area: 2 / 1; font-size: clamp(16px, 2.6dvh, 20px); }
+  #ondeQtd::after { content: " palavras"; }
+  .rivais { grid-area: 2 / 2 / 3 / 4; justify-content: flex-start; padding-top: 8px; font-size: 18px; }
+  .lista {
+    grid-area: 3 / 2 / 4 / 4; columns: 1; display: grid; align-content: safe center; overflow: auto; min-height: 0; padding: 6px 4px; background: none;
+    font-size: clamp(16px, 3.7dvh, 28px);
+  }
+  .lista li { padding-block: clamp(1px, .75dvh, 7px); }
+  .lista.muitas { grid-template-columns: 1fr 1fr; column-gap: 14px; font-size: clamp(15px, min(2.9dvh, 1.7vw), 21px); }
+  .letrao .lista:not(.muitas) { font-size: clamp(18px, 4.3dvh, 33px); }
+  .letrao .lista.muitas { font-size: clamp(17px, 3.3dvh, 24px); }
+  #jogo:not([data-modo=treino]) .barra .texto { grid-row: 4; font-size: 19px; margin: 0 0 calc(var(--margem) - 4px); }
+  #jogo:not([data-modo=treino]) #bSair { grid-column: 2; justify-self: start; margin-left: calc(var(--margem) + 4px); }
+  #jogo:not([data-modo=treino]) #bDica { grid-column: 3; justify-self: end; margin-right: calc(var(--margem) - 4px); }
+  /* o recado aparece no pé da página da direita */
+  #jogo:not([data-modo=treino]) .elogio { left: calc(100% + 2 * var(--margem) + 14px); bottom: 48px; translate: none; max-width: calc(var(--coluna) - 40px); }
   body[data-tela=jogo] .aviso { left: auto; right: 20px; transform: none; max-width: min(300px, 34vw); }
+}
+/* celular deitado: a revista ocupa a tela toda */
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  #jogo.on:not([data-modo=treino]) { --folha: calc(100dvh - 18px); }
+  #jogo:not([data-modo=treino])::before { box-shadow: none; }
+  .lista.muitas { font-size: 14px; line-height: 1.1; padding-block: 2px; }
+  #jogo:not([data-modo=treino]) .barra .texto { margin-bottom: 0; min-height: 40px; }
 }
 /* tutorial em tela deitada: só a grade, a lista junto dela e nada atrás */
 @media (min-width: 680px) and (min-aspect-ratio: 6/5) {
   #jogo[data-modo=treino] .lista { align-self: center; }
   #jogo[data-modo=treino] .rodape { display: none; }
 }
-@media (max-height: 560px) and (min-aspect-ratio: 6/5) { #jogo:not([data-modo=treino]) .rodape { display: none; } }

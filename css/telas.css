@@ -72,11 +72,36 @@ input.cod { text-transform: uppercase; letter-spacing: .3em; font: 800 28px/1 "L
 .carimbo { width: 62px; height: 62px; flex: none; border-radius: 50%; border: 2px dashed var(--suave); color: var(--suave); display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 14px; line-height: 1; padding: 6px; }
 .carimbo.tem { border: 3px double var(--caneta); border-width: 6px; color: var(--caneta); rotate: -11deg; filter: url(#marcador); }
 
-/* ---------- fim: a correção da professora ---------- */
-.correcao { color: var(--caneta); font-family: var(--letra-caneta); line-height: .9; rotate: -4deg; margin: 6px 0; animation: escreve .35s ease-out .15s both; }
-.correcao b { font-weight: 400; font-size: 82px; white-space: nowrap; margin-right: 12px; }
-.correcao span { font-size: 32px; white-space: nowrap; }
-@keyframes escreve { from { opacity: 0; scale: 1.5; } }
+/* ---------- resultado: a capa da edição que a pessoa acabou de fechar ---------- */
+dialog.folha { padding: 0; gap: 0; border: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; }
+dialog.folha[open] { display: flex; flex-direction: column; }
+.folha .capa { flex: 1 0 auto; min-height: max(250px, 38dvh); padding: calc(20px + env(safe-area-inset-top)) 18px 0; }
+.folha h2 { font-size: clamp(38px, 12.5vw, 62px); line-height: .92; text-transform: var(--titulo-caixa); text-shadow: .035em .04em 0 var(--marca); text-wrap: balance; overflow-wrap: anywhere; }
+.folha .capa .cena { position: absolute; inset: auto 0 0; height: min(62%, 60vw); max-height: none; margin: 0; }
+/* vem logo abaixo do título, então nunca passa por cima dele */
+.folha .selo { position: relative; inset: auto; flex: none; align-self: flex-end; margin: clamp(0px, 3dvh, 40px) 0 12px; width: min(39vw, 19dvh); height: min(39vw, 19dvh); min-width: 116px; min-height: 116px; animation: carimba .3s cubic-bezier(.2, .8, .3, 1) .25s both; container-type: inline-size; }
+.folha .selo > span { width: 78%; }
+.folha .selo small { margin: 0; font-size: 13cqw; font-weight: 800; }
+.folha .selo b { font-size: 38cqw; line-height: .95; letter-spacing: -.03em; }
+.folha .selo b.longo { font-size: 23cqw; }
+@keyframes carimba { from { opacity: 0; scale: 1.8; } }
+.corpo { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); }
+.corpo .pessoas li { font-size: 18px; }
+.corpo .pessoas b { font-weight: 900; }
+/* sozinho: o tempo é o número da vez */
+.corpo .pessoas li:only-child { align-items: baseline; padding: 0 0 8px; font-size: 20px; }
+.corpo .pessoas li:only-child b { font-size: clamp(46px, 14vw, 62px); line-height: 1; }
+.corpo .criterios { gap: 4px 8px; justify-content: space-between; font-size: clamp(13px, 3.8vw, 15px); }
+.corpo .criterios li { padding-left: 23px; white-space: nowrap; }
+.novas { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.novas .carimbo { width: 54px; height: 54px; font-size: 12px; }
+.corpo:has(.novas:not([hidden])) { gap: 9px; }
+.novas li { flex-direction: column; gap: 6px; text-align: center; }
+.novas b { font-size: 15px; line-height: 1.15; }
+
+/* ---------- compartilhar ---------- */
+#dMandar img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(54dvh, 520px); margin: 0 auto; border: 2px solid var(--nanquim); background: var(--ceu); }
+
 .criterios { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; }
 .criterios li { position: relative; padding-left: 27px; color: var(--suave); }
 .criterios li::before { content: "×"; position: absolute; left: 4px; top: -9px; font: 400 32px/1.2 var(--letra-caneta); color: var(--caneta); }
@@ -100,6 +125,19 @@ input.cod { text-transform: uppercase; letter-spacing: .3em; font: 800 28px/1 "L
   .tela.estreita { max-width: none; margin: 0; min-height: 100dvh; justify-content: safe center; padding: 20px max(28px, calc(21vw - 230px)) 20px calc(58vw + max(28px, 21vw - 230px)); }
   .estreita > .cena.rodape { display: none; }
   .capa.lado { display: flex; position: fixed; left: 0; top: 0; bottom: 0; width: 58vw; padding-top: 9dvh; }
+}
+/* resultado em tela deitada: capa à esquerda, números à direita */
+@media (min-width: 680px) and (min-aspect-ratio: 6/5) {
+  dialog.folha { width: min(1000px, 94vw); height: min(600px, 94dvh); margin: auto; border: 2.5px solid var(--nanquim); }
+  dialog.folha[open] { display: grid; grid-template-columns: 56fr 44fr; }
+  .folha .capa { padding: 26px 26px 0; }
+  .folha h2 { font-size: min(6vw, 11dvh, 66px); }
+  .folha .capa .cena { height: 56%; }
+  .folha .selo { width: min(17vw, 34dvh, 190px); height: min(17vw, 34dvh, 190px); }
+  .folha .btn.grande { font-size: min(31px, 3.1vw); }
+  .corpo .pessoas li:only-child b { font-size: min(62px, 4.8vw); }
+  .corpo .criterios { font-size: clamp(12.5px, 1.25vw, 15px); }
+  .corpo { align-content: safe center; gap: 20px; overflow: auto; padding: 18px 26px; }
 }
 /* computador: letras maiores para preencher a página */
 @media (min-width: 1000px) and (min-height: 600px) and (min-aspect-ratio: 6/5) {
