@@ -4,24 +4,25 @@ import { EU, marcaDesafio, sequencia } from './estado.js';
 import { encerra, palavrasQueFaltaram, partida } from './partida.js';
 import { anotaPartida, anotaRecorde, carimbo, criteriosDe, notaDe } from './progresso.js';
 import { som, vibra } from './som.js';
-import { abre, compartilha, fecha, noClaude } from './ui.js';
+import { abre, aviso, fecha, noClaude } from './ui.js';
 import { confete } from './confete.js';
 import { imagemDoResultado } from './imagem.js';
 
 const PARABENS = ['Você achou tudo!', 'Mandou muito bem!', 'Olho afiado!', 'Limpou a grade!'];
 let resultado = null; // última partida terminada, para compartilhar
 
-/* preenche a janela; o que não vier fica escondido */
-export function mostraFim({ titulo, nota = 0, relogio = '', texto = '', criterios = [], carimbos = [], gente = [], botao = '', podeMandar = false }) {
+/* preenche a janela; o que não vier fica escondido. selo = [texto pequeno, texto grande] */
+export function mostraFim({ titulo, selo, texto = '', criterios = [], carimbos = [], gente = [], botao = '', podeMandar = false }) {
   const poe = (id, html) => { $(id).innerHTML = html; $(id).hidden = !html; };
   $('fimT').textContent = titulo;
-  poe('fimNota', nota && `<b>Nota ${nota}</b><span>em ${relogio}</span>`);
-  poe('fimTxt', escapa(texto));
-  poe('fimEstrelas', criterios.map(c => `<li class="${c.ok ? 'ok' : ''}">${c.texto}<span class="so-leitor">${c.ok ? ': sim' : ': não'}</span></li>`).join(''));
-  poe('fimMedalhas', carimbos.map(m => `<li>${carimbo(m)}<div><small>Carimbo novo</small><b>${m.nome}</b></div></li>`).join(''));
+  $('fimSelo').innerHTML = `<small>${selo[0]}</small><b class="${selo[1].length > 2 ? 'longo' : ''}">${selo[1]}</b>`;
   poe('fimGente', gente.map(g => `<li><span>${escapa(g.nome)}</span><b>${escapa(g.valor)}</b></li>`).join(''));
+  poe('fimEstrelas', criterios.map(c => `<li class="${c.ok ? 'ok' : ''}">${c.texto}<span class="so-leitor">${c.ok ? ': sim' : ': não'}</span></li>`).join(''));
+  poe('fimTxt', escapa(texto));
+  poe('fimMedalhas', carimbos.map(m => `<li>${carimbo(m)}<b><span class="so-leitor">Carimbo novo: </span>${m.nome}</b></li>`).join(''));
   poe('fimDe', escapa(botao));
   $('fimMandar').hidden = !podeMandar;
+  $('fimMandar').classList.toggle('claro', !!botao); // sem "Jogar de novo", compartilhar vira o botão principal
   fecha('dSair');
   abre('dFim');
 }
@@ -41,7 +42,7 @@ export function completouSozinho(G) {
   /* espera as letras da última palavra terminarem de pular */
   setTimeout(() => {
     if (partida() !== G) return;
-    mostraFim({ titulo: sorteia(PARABENS), nota, relogio: tempo(G.ms), texto, criterios, carimbos, botao: G.modo === 'desafio' ? '' : 'Jogar de novo', podeMandar: true });
+    mostraFim({ titulo: sorteia(PARABENS), selo: ['Nota', String(nota)], gente: [{ nome: G.tema, valor: tempo(G.ms) }], texto, criterios, carimbos, botao: G.modo === 'desafio' ? '' : 'Jogar de novo', podeMandar: true });
     som.venceu();
     if (nota === 10) setTimeout(confete, 250); // depois que a janela terminou de entrar
   }, 750);
@@ -53,23 +54,46 @@ export function acabouOTempo(G) {
   anotaPartida(G);
   mostraFim({
     titulo: 'Acabou o tempo!',
-    texto: `Você achou ${G.achou.length} de ${G.pal.length}. Faltou: ${palavrasQueFaltaram().join(', ')}.`,
+    selo: ['Achou', `${G.achou.length} de ${G.pal.length}`],
+    texto: `Faltou: ${palavrasQueFaltaram().join(', ')}.`,
     botao: 'Jogar de novo',
   });
 }
 
+/* ---------- compartilhar: mostra a imagem e as formas de mandar que o aparelho aceita ---------- */
 export async function mandaResultado() {
   const { G, nota } = resultado, dia = hoje().split('-').reverse().slice(0, 2).join('/');
-  const texto = `Caça-palavras: ${G.modo === 'desafio' ? `desafio de ${dia}, ` : ''}${G.tema}\nNota ${nota}, achei tudo em ${tempo(G.ms)}. E você?`;
-  const endereco = location.origin + location.pathname;
-  if (!noClaude && navigator.canShare) {
-    try {
-      const arquivo = new File([await imagemDoResultado(G, nota)], 'caca-palavras.png', { type: 'image/png' });
-      if (navigator.canShare({ files: [arquivo] })) {
-        await navigator.share({ files: [arquivo], text: `${texto}\n${endereco}` });
-        return;
-      }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-  }
-  compartilha(texto, endereco);
+  const texto = `Caça-palavras: ${G.modo === 'desafio' ? `desafio de ${dia}, ` : ''}${G.tema}\nTirei ${nota} e achei tudo em ${tempo(G.ms)}. E você?`
+    + (noClaude ? '' : `\n${location.origin}${location.pathname}`);
+  let blob = null;
+  try { blob = await imagemDoResultado(G, nota); } catch { /* sem a imagem, vai só o texto */ }
+  const arquivo = blob && new File([blob], 'caca-palavras.png', { type: 'image/png' });
+  const mandaArquivo = !!arquivo && !noClaude && !!navigator.canShare && navigator.canShare({ files: [arquivo] });
+
+  $('mandarImg').hidden = !blob;
+  if (blob) $('mandarImg').src = await comoEndereco(blob);
+  $('mandarJa').hidden = !mandaArquivo;
+  $('mandarJa').onclick = () => navigator.share({ files: [arquivo], text: texto }).catch(() => {});
+  $('mandarZap').hidden = mandaArquivo; // o botão Mandar já leva a imagem para o WhatsApp
+  $('mandarZap').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+  $('mandarCopia').textContent = blob && window.ClipboardItem ? 'Copiar' : 'Copiar texto';
+  $('mandarCopia').onclick = () => copia(blob, texto);
+  $('mandarBaixa').hidden = !blob || noClaude;
+  if (blob) $('mandarBaixa').href = $('mandarImg').src;
+  abre('dMandar');
+}
+
+const comoEndereco = blob => new Promise((ok, erro) => {
+  const leitor = new FileReader();
+  leitor.onload = () => ok(leitor.result);
+  leitor.onerror = erro;
+  leitor.readAsDataURL(blob);
+});
+
+async function copia(blob, texto) {
+  try {
+    if (blob && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    else await navigator.clipboard.writeText(texto);
+    aviso('Copiado! É só colar na conversa.');
+  } catch { aviso('Não deu para copiar.'); }
 }

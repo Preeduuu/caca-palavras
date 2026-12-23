@@ -50,6 +50,7 @@ export function inicia(p, modo, antes) {
   $('letras').style.gridTemplate = `repeat(${G.n},1fr)/repeat(${G.n},1fr)`;
   $('letras').innerHTML = [...G.grade.join('')].map(c => `<span>${escapa(c)}</span>`).join('');
   $('lista').innerHTML = G.pal.map(w => `<li>${escapa(w.label)}</li>`).join('');
+  $('lista').classList.toggle('muitas', G.pal.length > 9);
   G.achou.forEach(marcaNaLista);
   $('elogio').textContent = '';
   $('jogo').dataset.modo = modo;
@@ -154,7 +155,8 @@ export function dica() {
 
 /* ---------- desenho ---------- */
 function mostraContagem() {
-  $('onde').textContent = `${G.modo === 'desafio' ? 'Desafio: ' : ''}${G.tema}, ${G.achou.length} de ${G.pal.length}`;
+  $('ondeTema').textContent = (G.modo === 'desafio' ? 'Desafio: ' : '') + G.tema;
+  $('ondeQtd').textContent = `${G.achou.length} de ${G.pal.length}`;
 }
 
 function marcaNaLista({ key, cor }) {

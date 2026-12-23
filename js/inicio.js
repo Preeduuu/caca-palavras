@@ -46,7 +46,7 @@ function desenhaAjustes() {
 }
 
 export function montaInicio(redesenha) {
-  $('estouro').setAttribute('d', estouro());
+  todos('[data-estouro]').forEach(p => p.setAttribute('d', estouro()));
   todos('.nivel').forEach(e => {
     e.innerHTML = [...NIVEIS.map(n => n.nome), 'Montar'].map((nome, i) => botao(i, nome, EU.nv)).join('');
     e.onclick = ev => {

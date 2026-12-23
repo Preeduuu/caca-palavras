@@ -199,6 +199,7 @@ const empatou = ([a, b]) => !!b && a.achou === b.achou && !a.fim && !b.fim;
 function mostraResultado(lista) {
   const G = partida(), [primeiro] = lista;
   mostraFim({
+    selo: ['Você em', `${lista.findIndex(j => j.eu) + 1}º`],
     titulo: empatou(lista) ? 'Deu empate!' : primeiro.eu ? 'Você ganhou!' : `${primeiro.nome} ganhou!`,
     texto: SALA.dono ? '' : 'Quem criou a sala começa a próxima.',
     botao: SALA.dono ? 'Jogar de novo' : '',
