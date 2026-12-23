@@ -10,6 +10,14 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Caça-palavras</title>
+<!-- cartão que aparece quando alguém cola o link numa conversa; o endereço da imagem precisa ser completo -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Caça-palavras">
+<meta property="og:description" content="Palavras retas, na diagonal e com curva. Jogue sozinho ou com os amigos.">
+<meta property="og:image" content="https://preeduuu.github.io/caca-palavras/cartao.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Jogo de caça-palavras em português. A pessoa escolhe tema e dificuldade, arrasta o dedo sobre as letras para achar as palavras (retas, na diagonal e com curva), faz o desafio do dia ou joga com amigos por código de sala. Tem jeito de revistinha de banca, com dez capas desenhadas, como Cerejeira, Laços, Futebol e Espaço, nota no fim e carimbos. Também chamado de word search ou sopa de letras.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Libre+Franklin:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -35,7 +43,7 @@
     </nav>
     <h1 class="titulo" id="titulo" aria-label="Caça-palavras"><span aria-hidden="true">Caça</span><span aria-hidden="true">Palavras</span></h1>
     <button class="selo" id="bDesafio">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path id="estouro"/></svg>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path data-estouro/></svg>
       <span><b>Desafio do dia</b><small id="desafioTxt"></small></span>
     </button>
     <div class="cena" data-cena></div>
@@ -91,7 +99,7 @@
 <section class="tela" id="jogo">
   <header class="barra">
     <button class="texto" id="bSair">Sair</button>
-    <div><b id="tempo">0:00</b><small id="onde"></small></div>
+    <div><b id="tempo">0:00</b><small id="onde"><span class="qual" id="ondeTema"></span><span id="ondeQtd"></span></small></div>
     <button class="texto" id="bDica" aria-label="Dica: mostra onde começa uma palavra e soma 10 segundos">Dica</button>
   </header>
   <div class="rivais" id="rivais"></div>
@@ -152,16 +160,34 @@
   <ul class="medalhas" id="medalhas"></ul>
 </dialog>
 
-<dialog id="dFim" class="centro" data-fixa aria-labelledby="fimT">
-  <h2 id="fimT"></h2>
-  <div class="correcao" id="fimNota"></div>
-  <ul class="criterios" id="fimEstrelas"></ul>
-  <p id="fimTxt" class="nota"></p>
-  <ul class="medalhas novas" id="fimMedalhas"></ul>
-  <ul class="pessoas" id="fimGente"></ul>
-  <button class="btn grande" id="fimDe"></button>
-  <button class="btn claro" id="fimMandar">Compartilhar</button>
-  <button class="btn claro" id="fimInicio">Início</button>
+<dialog id="dFim" class="folha" data-fixa aria-labelledby="fimT">
+  <div class="capa">
+    <h2 id="fimT"></h2>
+    <div class="selo"><svg viewBox="0 0 100 100" aria-hidden="true"><path data-estouro/></svg><span id="fimSelo"></span></div>
+    <div class="cena" data-cena></div>
+  </div>
+  <div class="corpo">
+    <ul class="pessoas" id="fimGente"></ul>
+    <ul class="criterios" id="fimEstrelas"></ul>
+    <p id="fimTxt" class="nota"></p>
+    <ul class="medalhas novas" id="fimMedalhas"></ul>
+    <button class="btn grande" id="fimDe"></button>
+    <div class="dupla">
+      <button class="btn claro" id="fimMandar">Compartilhar</button>
+      <button class="btn claro" id="fimInicio">Início</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dMandar" aria-labelledby="mandarT">
+  <header class="topo"><h2 id="mandarT">Desafie alguém</h2><button class="texto" data-fecha>Fechar</button></header>
+  <img id="mandarImg" width="1080" height="1350" alt="Capa de revista com a sua grade riscada, a nota e o tempo">
+  <button class="btn" id="mandarJa">Mandar</button>
+  <a class="btn" id="mandarZap" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+  <div class="dupla">
+    <button class="btn claro" id="mandarCopia">Copiar</button>
+    <a class="btn claro" id="mandarBaixa" download="caca-palavras.png">Baixar</a>
+  </div>
 </dialog>
 
 <dialog id="dSair" class="centro" aria-labelledby="sairT">

@@ -1,6 +1,6 @@
 // Abre o jogo sem internet: tenta a rede primeiro e, se falhar, usa a última cópia salva.
 // Ao criar um arquivo novo, inclua na lista. Ao mudar a lista, aumente o número da versão.
-const CACHE = 'caca-simples-v4';
+const CACHE = 'caca-simples-v5';
 const MODULOS = ['anuncios', 'anuncios-config', 'app', 'cenas', 'confete', 'estado', 'fim', 'gerador', 'gesto', 'imagem', 'inicio', 'online', 'palavras', 'partida', 'progresso', 'rede', 'som', 'titulo', 'tutorial', 'ui', 'util', 'visuais'];
 const BASE = [
   './', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
