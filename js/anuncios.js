@@ -17,7 +17,11 @@ function carrega() {
   window.adsbygoogle = [];
   if (!ANUNCIOS.personalizados) window.adsbygoogle.requestNonPersonalizedAds = 1;
   const s = document.createElement('script');
-  Object.assign(s, { async: true, crossOrigin: 'anonymous', src: `${SCRIPT}?client=${ANUNCIOS.editor}`, onload: () => { carregou = true; } });
+  Object.assign(s, {
+    async: true, crossOrigin: 'anonymous',
+    src: `${SCRIPT}?client=${ANUNCIOS.editor}`,
+    onload: () => { carregou = true; },
+  });
   document.head.append(s);
 }
 
@@ -30,7 +34,9 @@ export function mostraBlocos() {
     if (lugar.childElementCount) continue;
     lugar.hidden = false;
     if (!lugar.offsetWidth) { lugar.hidden = true; continue; } // tela fechada: fica para quando abrir
-    lugar.innerHTML = `<small>Publicidade</small><ins class="adsbygoogle" data-ad-client="${ANUNCIOS.editor}" data-ad-slot="${ANUNCIOS.bloco}" data-ad-format="horizontal" data-full-width-responsive="false"></ins>`;
+    lugar.innerHTML = `<small>Publicidade</small><ins class="adsbygoogle"
+      data-ad-client="${ANUNCIOS.editor}" data-ad-slot="${ANUNCIOS.bloco}"
+      data-ad-format="horizontal" data-full-width-responsive="false"></ins>`;
     pede({});
   }
 }

@@ -4,8 +4,21 @@ import { visual } from './visuais.js';
 const FORMAS = {
   papel: c => c.fillRect(-5, -3, 10, 6),
   petala: c => { c.beginPath(); c.ellipse(0, 0, 7, 4, 0, 0, 7); c.fill(); },
-  coracao: c => { c.beginPath(); c.moveTo(0, 7); c.bezierCurveTo(-12, -2, -6, -10, 0, -4); c.bezierCurveTo(6, -10, 12, -2, 0, 7); c.fill(); },
-  estrela: c => { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } c.fill(); },
+  coracao: c => {
+    c.beginPath();
+    c.moveTo(0, 7);
+    c.bezierCurveTo(-12, -2, -6, -10, 0, -4);
+    c.bezierCurveTo(6, -10, 12, -2, 0, 7);
+    c.fill();
+  },
+  estrela: c => {
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 3 : 7, a = i * Math.PI / 5;
+      c.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    c.fill();
+  },
 };
 const DURACAO = 2600;
 

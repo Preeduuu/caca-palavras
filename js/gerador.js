@@ -15,6 +15,7 @@ export const NIVEIS = [
   { nome: 'Difícil', n: 10, qtd: 12, nGrande: 12, qtdGrande: 16, curvas: 5, dirs: comVolta([...RETAS, ...DIAGONAIS]) },
 ];
 export const MONTAR = 3;
+export const TEMPO_ONLINE = 180000; // duração de uma rodada com amigos, em ms
 
 /* opções de quantidade de palavras para cada tamanho, na tela Montar partida */
 export const QUANTIDADES = { 7: [4, 6, 8], 8: [5, 8, 10], 9: [6, 9, 12], 10: [8, 12, 15], 12: [10, 16, 20] };

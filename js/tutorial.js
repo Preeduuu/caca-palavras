@@ -6,7 +6,8 @@ import { inicia, partida, abandona } from './partida.js';
 const GRADE = ['SOLME', 'RIPUA', 'GABEN', 'DTOFI', 'UECRA'];
 const PASSOS = [
   { label: 'Sol', key: 'SOL', caminho: [[0, 0], [0, 1], [0, 2]], texto: 'Arraste o dedo por cima da palavra SOL.' },
-  { label: 'Gato', key: 'GATO', caminho: [[2, 0], [2, 1], [3, 1], [3, 2]], texto: 'Algumas fazem curva. Passe por cada letra de GATO, sem soltar.' },
+  { label: 'Gato', key: 'GATO', caminho: [[2, 0], [2, 1], [3, 1], [3, 2]],
+    texto: 'Algumas fazem curva. Passe por cada letra de GATO, sem soltar.' },
 ];
 let depois = null, animacao = null;
 

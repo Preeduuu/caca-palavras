@@ -10,12 +10,18 @@
 .barra > div { flex: 1; min-width: 0; text-align: center; }
 .barra b { display: block; font-size: 25px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .barra .acabando { color: var(--caneta); }
-.barra small { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra small {
+  display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
 .barra .qual::after { content: ", "; }
 .rivais { display: flex; gap: 2px 16px; flex-wrap: wrap; justify-content: center; font-weight: 600; }
 .rivais span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rivais .eu { font-weight: 800; background: linear-gradient(transparent 55%, var(--marca) 0 95%, transparent 0); }
-.instrucao { font: 400 29px/1.1 var(--letra-caneta); color: var(--caneta); text-align: center; min-height: 2.2em; display: grid; place-items: center; text-wrap: balance; }
+.instrucao {
+  font: 400 29px/1.1 var(--letra-caneta); color: var(--caneta); text-align: center;
+  min-height: 2.2em; display: grid; place-items: center; text-wrap: balance;
+}
 
 /* cada modo mostra só o que usa */
 #jogo:not([data-modo=online]) .rivais, #jogo:not([data-modo=treino]) :is(.instrucao, #bPular) { display: none; }
@@ -24,37 +30,60 @@
 #jogo[data-modo=treino] { --lado: min(100%, 380px, calc(100dvh - 260px)); justify-content: center; }
 
 /* ---------- grade, com moldura de linha dupla como nas revistas ---------- */
-.quadro { position: relative; aspect-ratio: 1; background: var(--papel) var(--grao); outline: 1.5px solid var(--tinta); outline-offset: -1px; box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--tinta); margin: 6px 0; touch-action: none; user-select: none; -webkit-user-select: none; container-type: inline-size; cursor: crosshair; flex: none; }
+.quadro {
+  position: relative; aspect-ratio: 1; background: var(--papel) var(--grao);
+  outline: 1.5px solid var(--tinta); outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--tinta); margin: 6px 0; touch-action: none;
+  user-select: none; -webkit-user-select: none; container-type: inline-size; cursor: crosshair;
+  flex: none;
+}
 #jogo > .quadro { width: calc(var(--lado) - 12px); }
 .quadro:focus-visible { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--foco); }
-.quadro > svg:not(.caneta) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; isolation: isolate; }
+.quadro > svg:not(.caneta) {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; isolation: isolate;
+}
 .quadro .riscos { filter: url(#marcador); }
 .quadro polyline { fill: none; stroke-width: .66; stroke-linecap: round; stroke-linejoin: round; }
 .quadro .sel { opacity: var(--forca-marca); }
 .quadro .feito { mix-blend-mode: multiply; }
 .letras { position: absolute; inset: 0; display: grid; }
-.letras span { display: grid; place-items: center; font-weight: 700; font-size: calc(100cqw / var(--n) * .54); line-height: 1; }
+.letras span {
+  display: grid; place-items: center; font-weight: 700; font-size: calc(100cqw / var(--n) * .54);
+  line-height: 1;
+}
 .letrao .letras span { font-size: calc(100cqw / var(--n) * .68); font-weight: 800; }
 .letras .em { color: #1b1420; }
 .letras .cursor { outline: 3px solid var(--foco); outline-offset: -3px; }
 .letras .pisca { position: relative; animation: pisca .5s ease-in-out 6 alternate; }
-.letras .pisca::after { content: ""; position: absolute; inset: 2%; background: var(--caneta); -webkit-mask: var(--circulo) 0 0/100% 100%; mask: var(--circulo) 0 0/100% 100%; }
+.letras .pisca::after {
+  content: ""; position: absolute; inset: 2%; background: var(--caneta);
+  -webkit-mask: var(--circulo) 0 0/100% 100%; mask: var(--circulo) 0 0/100% 100%;
+}
 @keyframes pisca { to { transform: scale(1.18); } }
 .caneta { position: absolute; width: 60px; height: 60px; margin: -56px 0 0 -3px; pointer-events: none; }
 /* recado escrito a caneta por cima da página */
 .elogio {
-  position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; opacity: 0; pointer-events: none; z-index: 2;
-  background: var(--papel); color: var(--caneta); padding: 4px 14px 6px; width: max-content; max-width: 100%; text-align: center; rotate: -2deg;
+  position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; opacity: 0;
+  pointer-events: none; z-index: 2;
+  background: var(--papel); color: var(--caneta); padding: 4px 14px 6px; width: max-content;
+  max-width: 100%; text-align: center; rotate: -2deg;
   font: 400 31px/1 var(--letra-caneta); border: 2px solid var(--caneta);
 }
 
 /* ---------- palavras em colunas, como na revista ---------- */
-.lista { columns: 3; column-gap: 10px; padding: 2px 4px; font-weight: 600; font-size: 16px; line-height: 1.2; background: var(--papel) var(--grao); }
+.lista {
+  columns: 3; column-gap: 10px; padding: 2px 4px; font-weight: 600; font-size: 16px;
+  line-height: 1.2; background: var(--papel) var(--grao);
+}
 .lista li { position: relative; width: fit-content; padding: 4px 2px; break-inside: avoid; overflow-wrap: anywhere; }
 .letrao .lista { font-size: 19px; columns: 2; }
 .lista .ok { color: var(--suave); }
 /* risco de marca-texto com a mesma cor usada na grade */
-.lista .ok::after { content: ""; position: absolute; left: -3px; right: -4px; top: 50%; height: 5px; background: var(--cor); rotate: -1.5deg; animation: risca .25s ease-out; transform-origin: left; mix-blend-mode: normal; opacity: .85; }
+.lista .ok::after {
+  content: ""; position: absolute; left: -3px; right: -4px; top: 50%; height: 5px;
+  background: var(--cor); rotate: -1.5deg; animation: risca .25s ease-out; transform-origin: left;
+  mix-blend-mode: normal; opacity: .85;
+}
 @keyframes risca { from { transform: scaleX(0); } }
 
 /* ---------- tela deitada: a revista aberta sobre o cenário da capa ---------- */
@@ -72,7 +101,9 @@
     background: var(--ceu);
   }
   #jogo:not([data-modo=treino])::after {
-    content: ""; position: absolute; inset: 0; z-index: -3; background: radial-gradient(circle, var(--marca) 1.7px, transparent 2px) 0 0/7px 7px; opacity: .5;
+    content: ""; position: absolute; inset: 0; z-index: -3;
+    background: radial-gradient(circle, var(--marca) 1.7px, transparent 2px) 0 0/7px 7px;
+    opacity: .5;
     -webkit-mask: linear-gradient(transparent 20%, #000 95%); mask: linear-gradient(transparent 20%, #000 95%);
   }
   #jogo:not([data-modo=treino]) .rodape { z-index: -2; height: 25vw; }
@@ -85,20 +116,33 @@
   }
   #jogo:not([data-modo=treino]) > * { width: auto; margin-inline: calc(var(--margem) + 8px) var(--margem); }
   #jogo:not([data-modo=treino]) > .cena { margin: 0; }
-  #jogo:not([data-modo=treino]) .quadro { grid-area: 1 / 1 / -1 / 2; margin: calc(var(--margem) + 6px); width: calc(var(--lado) - 12px); height: calc(var(--lado) - 12px); }
+  #jogo:not([data-modo=treino]) .quadro {
+    grid-area: 1 / 1 / -1 / 2; margin: calc(var(--margem) + 6px); width: calc(var(--lado) - 12px);
+    height: calc(var(--lado) - 12px);
+  }
 
   /* página da direita: tema como título da matéria, palavras no meio e os botões no pé */
   #jogo:not([data-modo=treino]) .barra { display: contents; }
-  #jogo:not([data-modo=treino]) .barra > div { grid-area: 1 / 2 / 2 / 4; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; margin: calc(var(--margem) + 2px) var(--margem) 0 calc(var(--margem) + 8px); padding-bottom: 8px; border-bottom: 3px solid var(--tinta); }
+  #jogo:not([data-modo=treino]) .barra > div {
+    grid-area: 1 / 2 / 2 / 4; display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+    text-align: left; margin: calc(var(--margem) + 2px) var(--margem) 0 calc(var(--margem) + 8px);
+    padding-bottom: 8px; border-bottom: 3px solid var(--tinta);
+  }
   .barra small { display: contents; }
-  .barra .qual { grid-area: 1 / 1 / 2 / 3; font: var(--titulo-peso) clamp(24px, min(6.4dvh, 3.5vw), 50px)/1 var(--letra-titulo); text-transform: var(--titulo-caixa); white-space: normal; text-wrap: balance; overflow-wrap: anywhere; margin-bottom: .22em; }
+  .barra .qual {
+    grid-area: 1 / 1 / 2 / 3;
+    font: var(--titulo-peso) clamp(24px, min(6.4dvh, 3.5vw), 50px)/1 var(--letra-titulo);
+    text-transform: var(--titulo-caixa); white-space: normal; text-wrap: balance;
+    overflow-wrap: anywhere; margin-bottom: .22em;
+  }
   .barra .qual::after { content: none; }
   .barra b { grid-area: 2 / 2; font-size: clamp(22px, 4dvh, 32px); }
   #ondeQtd { grid-area: 2 / 1; font-size: clamp(16px, 2.6dvh, 20px); }
   #ondeQtd::after { content: " palavras"; }
   .rivais { grid-area: 2 / 2 / 3 / 4; justify-content: flex-start; padding-top: 8px; font-size: 18px; }
   .lista {
-    grid-area: 3 / 2 / 4 / 4; columns: 1; display: grid; align-content: safe center; overflow: auto; min-height: 0; padding: 6px 4px; background: none;
+    grid-area: 3 / 2 / 4 / 4; columns: 1; display: grid; align-content: safe center; overflow: auto;
+    min-height: 0; padding: 6px 4px; background: none;
     font-size: clamp(16px, 3.7dvh, 28px);
   }
   .lista li { padding-block: clamp(1px, .75dvh, 7px); }
@@ -109,7 +153,10 @@
   #jogo:not([data-modo=treino]) #bSair { grid-column: 2; justify-self: start; margin-left: calc(var(--margem) + 4px); }
   #jogo:not([data-modo=treino]) #bDica { grid-column: 3; justify-self: end; margin-right: calc(var(--margem) - 4px); }
   /* o recado aparece no pé da página da direita */
-  #jogo:not([data-modo=treino]) .elogio { left: calc(100% + 2 * var(--margem) + 14px); bottom: 48px; translate: none; max-width: calc(var(--coluna) - 40px); }
+  #jogo:not([data-modo=treino]) .elogio {
+    left: calc(100% + 2 * var(--margem) + 14px); bottom: 48px; translate: none;
+    max-width: calc(var(--coluna) - 40px);
+  }
   body[data-tela=jogo] .aviso { left: auto; right: 20px; transform: none; max-width: min(300px, 34vw); }
 }
 /* celular deitado: a revista ocupa a tela toda */

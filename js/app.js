@@ -5,8 +5,9 @@
    estado.js     o que fica salvo no aparelho      fim.js        resultado e compartilhar
    visuais.js    cores e letras de cada capa       progresso.js  nota, recordes e carimbos
    cenas.js      desenhos das capas                tutorial.js   como jogar
-   inicio.js     tela inicial e configurações      online.js     salas com amigos (rede.js = conexão)
-   anuncios.js   anúncios (liga em anuncios-config.js)      */
+   inicio.js     tela inicial e configurações      online.js     salas com amigos
+   placar.js     quem está na frente na sala       mensagens.js  o que viaja entre os aparelhos
+   rede.js       conexão das salas                 anuncios.js   anúncios (liga em anuncios-config.js) */
 import { $, hash, hoje, semente, sorteia, todos } from './util.js';
 import { NOMES_DOS_TEMAS, SURPRESA, chave } from './palavras.js';
 import { MONTAR, NIVEIS, gerar, nivelMontado } from './gerador.js';
@@ -121,4 +122,6 @@ if (convite.length === 4) {
   aviso(EU.nome ? 'Toque em Entrar para jogar.' : 'Escreva seu nome e toque em Entrar.');
 } else tela('inicio');
 
-if ('serviceWorker' in navigator && !noClaude && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !noClaude && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

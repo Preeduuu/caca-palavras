@@ -1,0 +1,7 @@
+{
+  "name": "caca-palavras",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test \"testes/*.test.js\"" },
+  "engines": { "node": ">=21" }
+}

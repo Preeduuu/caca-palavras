@@ -1,0 +1,40 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$sala": {
+        ".read": "auth != null && $sala.matches(/^sala-[a-z]{4}$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $sala.matches(/^sala-[a-z]{4}$/)",
+          ".validate": "newData.hasChildren(['nome', 'ts'])",
+          "nome": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
+          "ts": { ".validate": "newData.isNumber()" },
+          "host": { ".validate": "newData.isBoolean()" },
+          "rodada": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "achou": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40" },
+          "fim": { ".validate": "newData.isNumber()" },
+          "jogo": {
+            ".validate": "newData.hasChildren(['st', 'rod'])",
+            "st": { ".validate": "newData.isString() && newData.val().matches(/^(espera|jogando|fim)$/)" },
+            "rod": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "dur": { ".validate": "newData.isNumber() && newData.val() <= 600000" },
+            "n": { ".validate": "newData.isNumber() && newData.val() >= 6 && newData.val() <= 15" },
+            "nv": { ".validate": "newData.isNumber()" },
+            "tema": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "g": { ".validate": "newData.isString() && newData.val().length <= 225" },
+            "pal": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]?[0-9]$/)",
+                "0": { ".validate": "newData.isString() && newData.val().length <= 20" },
+                "$k": { ".validate": "$k.matches(/^[1-5]$/) && newData.isNumber()" }
+              }
+            },
+            "$outro": { ".validate": false }
+          },
+          "$outro": { ".validate": false }
+        }
+      }
+    }
+  }
+}

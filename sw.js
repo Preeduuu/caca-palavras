@@ -1,7 +1,12 @@
 // Abre o jogo sem internet: tenta a rede primeiro e, se falhar, usa a última cópia salva.
 // Ao criar um arquivo novo, inclua na lista. Ao mudar a lista, aumente o número da versão.
-const CACHE = 'caca-simples-v5';
-const MODULOS = ['anuncios', 'anuncios-config', 'app', 'cenas', 'confete', 'estado', 'fim', 'gerador', 'gesto', 'imagem', 'inicio', 'online', 'palavras', 'partida', 'progresso', 'rede', 'som', 'titulo', 'tutorial', 'ui', 'util', 'visuais'];
+const CACHE = 'caca-simples-v6';
+const MODULOS = [
+  'anuncios', 'anuncios-config', 'app', 'cenas', 'confete', 'estado', 'fim',
+  'gerador', 'gesto', 'imagem', 'inicio', 'mensagens', 'online', 'palavras',
+  'partida', 'placar', 'progresso', 'rede', 'som', 'titulo', 'tutorial', 'ui',
+  'util', 'visuais',
+];
 const BASE = [
   './', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'css/base.css', 'css/telas.css', 'css/partida.css', 'css/paginas.css',
@@ -24,8 +29,9 @@ self.addEventListener('fetch', e => {
   const { request } = e, url = new URL(request.url);
   const fonte = /^fonts\.(gstatic|googleapis)\.com$/.test(url.hostname);
   if (request.method !== 'GET' || (url.origin !== location.origin && !fonte)) return;
+  const convite = url.origin === location.origin && url.search; // links de convite não enchem a cópia
   e.respondWith(fetch(request).then(resposta => {
-    if ((resposta.ok || resposta.type === 'opaque') && !(url.origin === location.origin && url.search)) { // links de convite não enchem a cópia
+    if ((resposta.ok || resposta.type === 'opaque') && !convite) {
       const copia = resposta.clone();
       caches.open(CACHE).then(c => c.put(request, copia)).catch(() => {});
     }

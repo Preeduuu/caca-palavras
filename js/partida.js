@@ -3,11 +3,14 @@
 import { $, escapa, hash, hoje, sorteia, tempo } from './util.js';
 import { EU, salvar } from './estado.js';
 import { som, vibra } from './som.js';
+import { TEMPO_ONLINE } from './gerador.js';
 import { tela, fechaTudo } from './ui.js';
 import { criaGesto } from './gesto.js';
 
-export const TEMPO_ONLINE = 180000;
-const CORES = ['#a9dcf5', '#ffc9a0', '#bfe59a', '#d6c8fa', '#f6e27a', '#f9b9d2', '#9de5d0', '#d8c2a2', '#9dbcff', '#ffa79a', '#dcef7c', '#e6a6ee', '#5fd0d8', '#cdd0d4', '#86d38c', '#ffc04d'];
+const CORES = [
+  '#a9dcf5', '#ffc9a0', '#bfe59a', '#d6c8fa', '#f6e27a', '#f9b9d2', '#9de5d0', '#d8c2a2',
+  '#9dbcff', '#ffa79a', '#dcef7c', '#e6a6ee', '#5fd0d8', '#cdd0d4', '#86d38c', '#ffc04d',
+];
 const JANELA_DO_COMBO = 8000;
 const CUSTO_DA_DICA = 10000;
 const ELOGIOS = ['Boa!', 'Mandou bem!', 'Arrasou!', 'Tá voando!', 'Que isso, hein!'];
@@ -174,7 +177,9 @@ function desenha() {
   const letras = $('letras').children, marcadas = new Set(), casas = gesto.casas(), cursor = gesto.cursor();
   G.achou.forEach(a => a.p.forEach(([r, c]) => marcadas.add(r * G.n + c)));
   /* as já achadas têm filtro de marca-texto, caro de redesenhar: só muda quando entra uma nova */
-  if ($('riscos').childElementCount !== G.achou.length || !G.achou.length) $('riscos').innerHTML = G.achou.map(a => risco(a.p, 'feito', a.cor)).join('');
+  if ($('riscos').childElementCount !== G.achou.length || !G.achou.length) {
+    $('riscos').innerHTML = G.achou.map(a => risco(a.p, 'feito', a.cor)).join('');
+  }
   $('traco').innerHTML = casas ? risco(casas, 'sel', 'var(--marca)') : '';
   for (let i = 0; i < letras.length; i++) {
     letras[i].classList.toggle('em', marcadas.has(i));

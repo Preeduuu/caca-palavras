@@ -13,10 +13,15 @@
 .capa.lado { display: none; }
 
 /* ---------- capa ---------- */
-.capa { position: relative; flex: 1; display: flex; flex-direction: column; background: var(--ceu); padding: env(safe-area-inset-top) 14px 0; border-bottom: 3px solid var(--nanquim); overflow: hidden; }
+.capa {
+  position: relative; flex: 1; display: flex; flex-direction: column; background: var(--ceu);
+  padding: env(safe-area-inset-top) 14px 0; border-bottom: 3px solid var(--nanquim);
+  overflow: hidden;
+}
 /* retícula de gráfica no céu */
 .capa::before {
-  content: ""; position: absolute; inset: 0; background: radial-gradient(circle, var(--marca) 1.7px, transparent 2px) 0 0/7px 7px; opacity: .6;
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--marca) 1.7px, transparent 2px) 0 0/7px 7px; opacity: .6;
   -webkit-mask: linear-gradient(transparent 20%, #000 95%); mask: linear-gradient(transparent 20%, #000 95%);
 }
 .capa > * { position: relative; }
@@ -25,7 +30,11 @@
 .titulo { font: var(--titulo-peso) 70px/.84 var(--letra-titulo); text-transform: var(--titulo-caixa); }
 /* impressão fora de registro: a segunda cor saiu um pouco deslocada */
 .titulo span { display: block; width: max-content; white-space: nowrap; text-shadow: .035em .04em 0 var(--marca); }
-.capa > .selo { position: absolute; right: 6px; top: calc(38px + env(safe-area-inset-top)); width: 116px; height: 116px; rotate: 9deg; color: var(--no-botao); display: grid; place-items: center; z-index: 2; }
+.capa > .selo {
+  position: absolute; right: 6px; top: calc(38px + env(safe-area-inset-top)); width: 116px;
+  height: 116px; rotate: 9deg; color: var(--no-botao); display: grid; place-items: center;
+  z-index: 2;
+}
 .selo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .selo path { fill: var(--botao); stroke: var(--nanquim); stroke-width: 1.5; stroke-linejoin: round; }
 .selo > span { position: relative; width: 82px; text-align: center; line-height: 1.05; }
@@ -34,58 +43,103 @@
 .selo:active { scale: .96; }
 .capa .cena { flex: 1; min-height: 130px; max-height: 250px; margin: auto -14px 0; }
 
-.miolo { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 500px; margin: 0 auto; padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); }
+.miolo {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 500px; margin: 0 auto;
+  padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
+}
 .miolo .btn { margin: 10px 0 8px; }
-.resumo { min-height: 44px; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.resumo {
+  min-height: 44px; font-weight: 600; font-size: 15px; text-decoration: underline;
+  text-underline-offset: 3px; text-align: left;
+}
 
 /* ---------- amigos e sala ---------- */
 input.cod { text-transform: uppercase; letter-spacing: .3em; font: 800 28px/1 "Libre Franklin", sans-serif; }
 .codigo { font: 900 68px/1 "Libre Franklin", sans-serif; letter-spacing: .1em; }
 .pessoas { display: grid; text-align: left; }
-.pessoas li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; font-weight: 600; border-bottom: 2.5px dotted color-mix(in srgb, var(--tinta) 45%, transparent); }
+.pessoas li {
+  display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; font-weight: 600;
+  border-bottom: 2.5px dotted color-mix(in srgb, var(--tinta) 45%, transparent);
+}
 .pessoas span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pessoas em { font-style: normal; color: var(--suave); }
 .pessoas em, .pessoas b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- escolher tema e capa ---------- */
 .temas { columns: 2; column-gap: 16px; }
-.temas button { position: relative; display: block; min-height: 44px; padding: 0 14px; margin-left: -8px; font-size: 17px; font-weight: 600; text-align: left; line-height: 1.15; break-inside: avoid; }
+.temas button {
+  position: relative; display: block; min-height: 44px; padding: 0 14px; margin-left: -8px;
+  font-size: 17px; font-weight: 600; text-align: left; line-height: 1.15; break-inside: avoid;
+}
 .visuais { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 18px 14px; }
 .visuais button { position: relative; font-weight: 700; padding-bottom: 4px; }
 .visuais [aria-pressed=true]::after { inset: auto 12% -5px; height: 38px; }
-.miniatura { display: flex; flex-direction: column; justify-content: space-between; height: 178px; border: 2px solid var(--nanquim); margin-bottom: 7px; overflow: hidden; text-align: left; }
+.miniatura {
+  display: flex; flex-direction: column; justify-content: space-between; height: 178px;
+  border: 2px solid var(--nanquim); margin-bottom: 7px; overflow: hidden; text-align: left;
+}
 .miniatura i { width: max-content; padding: 10px 0 0 8px; white-space: nowrap; }
 .miniatura svg { width: 100%; height: 92px; display: block; }
 
 /* ---------- progresso ---------- */
 .semana { display: flex; align-items: center; gap: 5px; }
-.semana i { position: relative; width: 28px; height: 32px; display: grid; place-items: center; font-style: normal; font-weight: 700; border: 2px solid var(--tinta); }
+.semana i {
+  position: relative; width: 28px; height: 32px; display: grid; place-items: center;
+  font-style: normal; font-weight: 700; border: 2px solid var(--tinta);
+}
 .semana .hoje { background: var(--marca); color: #1b1420; }
-.semana .feito::after { content: ""; position: absolute; inset: -7px -5px 0 0; background: var(--caneta); -webkit-mask: var(--certo) center/contain no-repeat; mask: var(--certo) center/contain no-repeat; }
+.semana .feito::after {
+  content: ""; position: absolute; inset: -7px -5px 0 0; background: var(--caneta);
+  -webkit-mask: var(--certo) center/contain no-repeat; mask: var(--certo) center/contain no-repeat;
+}
 .semana small { font-size: 15px; margin-left: 6px; line-height: 1.2; }
-.numeros div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 2.5px dotted color-mix(in srgb, var(--tinta) 45%, transparent); }
+.numeros div {
+  display: flex; justify-content: space-between; padding: 7px 0;
+  border-bottom: 2.5px dotted color-mix(in srgb, var(--tinta) 45%, transparent);
+}
 .numeros b { font-weight: 800; font-size: 19px; }
 .medalhas { display: grid; gap: 10px; }
 .medalhas li { display: flex; align-items: center; gap: 14px; text-align: left; }
 .medalhas b { display: block; line-height: 1.3; }
 .medalhas small { display: block; font-size: 15px; color: var(--suave); line-height: 1.35; }
-.carimbo { width: 62px; height: 62px; flex: none; border-radius: 50%; border: 2px dashed var(--suave); color: var(--suave); display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 14px; line-height: 1; padding: 6px; }
-.carimbo.tem { border: 3px double var(--caneta); border-width: 6px; color: var(--caneta); rotate: -11deg; filter: url(#marcador); }
+.carimbo {
+  width: 62px; height: 62px; flex: none; border-radius: 50%; border: 2px dashed var(--suave);
+  color: var(--suave); display: grid; place-items: center; text-align: center; font-weight: 800;
+  font-size: 14px; line-height: 1; padding: 6px;
+}
+.carimbo.tem {
+  border: 3px double var(--caneta); border-width: 6px; color: var(--caneta); rotate: -11deg;
+  filter: url(#marcador);
+}
 
 /* ---------- resultado: a capa da edição que a pessoa acabou de fechar ---------- */
-dialog.folha { padding: 0; gap: 0; border: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; }
+dialog.folha {
+  padding: 0; gap: 0; border: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none;
+  margin: 0;
+}
 dialog.folha[open] { display: flex; flex-direction: column; }
 .folha .capa { flex: 1 0 auto; min-height: max(250px, 38dvh); padding: calc(20px + env(safe-area-inset-top)) 18px 0; }
-.folha h2 { font-size: clamp(38px, 12.5vw, 62px); line-height: .92; text-transform: var(--titulo-caixa); text-shadow: .035em .04em 0 var(--marca); text-wrap: balance; overflow-wrap: anywhere; }
+.folha h2 {
+  font-size: clamp(38px, 12.5vw, 62px); line-height: .92; text-transform: var(--titulo-caixa);
+  text-shadow: .035em .04em 0 var(--marca); text-wrap: balance; overflow-wrap: anywhere;
+}
 .folha .capa .cena { position: absolute; inset: auto 0 0; height: min(62%, 60vw); max-height: none; margin: 0; }
 /* vem logo abaixo do título, então nunca passa por cima dele */
-.folha .selo { position: relative; inset: auto; flex: none; align-self: flex-end; margin: clamp(0px, 3dvh, 40px) 0 12px; width: min(39vw, 19dvh); height: min(39vw, 19dvh); min-width: 116px; min-height: 116px; animation: carimba .3s cubic-bezier(.2, .8, .3, 1) .25s both; container-type: inline-size; }
+.folha .selo {
+  position: relative; inset: auto; flex: none; align-self: flex-end;
+  margin: clamp(0px, 3dvh, 40px) 0 12px; width: min(39vw, 19dvh); height: min(39vw, 19dvh);
+  min-width: 116px; min-height: 116px; animation: carimba .3s cubic-bezier(.2, .8, .3, 1) .25s both;
+  container-type: inline-size;
+}
 .folha .selo > span { width: 78%; }
 .folha .selo small { margin: 0; font-size: 13cqw; font-weight: 800; }
 .folha .selo b { font-size: 38cqw; line-height: .95; letter-spacing: -.03em; }
 .folha .selo b.longo { font-size: 23cqw; }
 @keyframes carimba { from { opacity: 0; scale: 1.8; } }
-.corpo { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); }
+.corpo {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%;
+  max-width: 520px; margin: 0 auto; padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+}
 .corpo .pessoas li { font-size: 18px; }
 .corpo .pessoas b { font-weight: 900; }
 /* sozinho: o tempo é o número da vez */
@@ -100,13 +154,22 @@ dialog.folha[open] { display: flex; flex-direction: column; }
 .novas b { font-size: 15px; line-height: 1.15; }
 
 /* ---------- compartilhar ---------- */
-#dMandar img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(54dvh, 520px); margin: 0 auto; border: 2px solid var(--nanquim); background: var(--ceu); }
+#dMandar img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: min(54dvh, 520px);
+  margin: 0 auto; border: 2px solid var(--nanquim); background: var(--ceu);
+}
 
 .criterios { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; }
 .criterios li { position: relative; padding-left: 27px; color: var(--suave); }
-.criterios li::before { content: "×"; position: absolute; left: 4px; top: -9px; font: 400 32px/1.2 var(--letra-caneta); color: var(--caneta); }
+.criterios li::before {
+  content: "×"; position: absolute; left: 4px; top: -9px; font: 400 32px/1.2 var(--letra-caneta);
+  color: var(--caneta);
+}
 .criterios .ok { color: var(--tinta); }
-.criterios .ok::before { content: ""; left: 0; top: -3px; width: 24px; height: 24px; background: var(--caneta); -webkit-mask: var(--certo) center/contain no-repeat; mask: var(--certo) center/contain no-repeat; }
+.criterios .ok::before {
+  content: ""; left: 0; top: -3px; width: 24px; height: 24px; background: var(--caneta);
+  -webkit-mask: var(--certo) center/contain no-repeat; mask: var(--certo) center/contain no-repeat;
+}
 
 /* ---------- tela deitada: capa de um lado, página do outro ---------- */
 @media (min-width: 680px) and (min-aspect-ratio: 6/5) {
@@ -122,13 +185,19 @@ dialog.folha[open] { display: flex; flex-direction: column; }
 }
 /* amigos e sala: a mesma capa do início à esquerda e os campos no meio da página */
 @media (min-width: 680px) and (min-aspect-ratio: 6/5) {
-  .tela.estreita { max-width: none; margin: 0; min-height: 100dvh; justify-content: safe center; padding: 20px max(28px, calc(21vw - 230px)) 20px calc(58vw + max(28px, 21vw - 230px)); }
+  .tela.estreita {
+    max-width: none; margin: 0; min-height: 100dvh; justify-content: safe center;
+    padding: 20px max(28px, calc(21vw - 230px)) 20px calc(58vw + max(28px, 21vw - 230px));
+  }
   .estreita > .cena.rodape { display: none; }
   .capa.lado { display: flex; position: fixed; left: 0; top: 0; bottom: 0; width: 58vw; padding-top: 9dvh; }
 }
 /* resultado em tela deitada: capa à esquerda, números à direita */
 @media (min-width: 680px) and (min-aspect-ratio: 6/5) {
-  dialog.folha { width: min(1000px, 94vw); height: min(600px, 94dvh); margin: auto; border: 2.5px solid var(--nanquim); }
+  dialog.folha {
+    width: min(1000px, 94vw); height: min(600px, 94dvh); margin: auto;
+    border: 2.5px solid var(--nanquim);
+  }
   dialog.folha[open] { display: grid; grid-template-columns: 56fr 44fr; }
   .folha .capa { padding: 26px 26px 0; }
   .folha h2 { font-size: min(6vw, 11dvh, 66px); }

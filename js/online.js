@@ -1,15 +1,18 @@
-/* Jogar com amigos. Cada jogador publica só os próprios dados; quem criou a sala publica também a grade.
+/* A sala com amigos: entrar, sair e jogar as rodadas.
+   Cada jogador publica só os próprios dados; quem criou a sala publica também a grade.
    Ganha quem achar tudo primeiro ou, quando o tempo acaba, quem achou mais.
-   As regras do Firebase aceitam apenas: nome, host, jogo, rodada, achou, fim, pontos e ts. */
-import { $, escapa, linha, sorteia } from './util.js';
+   As regras do Firebase aceitam apenas: nome, host, jogo, rodada, achou, fim, pontos e ts.
+   O que viaja entre os aparelhos está em mensagens.js; a conta do placar, em placar.js. */
+import { $, escapa, sorteia } from './util.js';
 import { chave } from './palavras.js';
-import { NIVEIS } from './gerador.js';
 import { EU, salvar } from './estado.js';
-import { TEMPO_ONLINE, encerra, inicia, online, partida } from './partida.js';
+import { encerra, inicia, online, partida } from './partida.js';
 import { anotaPartida } from './progresso.js';
 import { mostraFim } from './fim.js';
 import { confete } from './confete.js';
 import { entraNaRede } from './rede.js';
+import { abreGrade, compacta, dados, nomeDe, souEu } from './mensagens.js';
+import { classificacao, desenhaPlacar, empatou } from './placar.js';
 import { som } from './som.js';
 import { aviso, compartilha, tela } from './ui.js';
 
@@ -20,44 +23,8 @@ const ESPERA_DONO_VOLTAR = 20000;
 
 let SALA = null; // { cod, dono, jogo, rodada, fim, pessoas, placar, viuDono, visto, rede }
 let sairDoJogo = () => {};
-export const naSala = () => !!SALA;
 
-const dados = p => (p && p.presence) || {};
-const souEu = p => p.isMe && p.sameTab !== false;
-/* sem quebras de linha nem caracteres invisíveis que embaralham o texto */
-const limpa = (texto, maximo) => String(texto).replace(/[\p{Cc}\p{Cf}]/gu, '').slice(0, maximo);
-const nomeDe = p => limpa(dados(p).nome, 14) || 'Sem nome';
 const azar = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; // código difícil de adivinhar
-
-/* ---------- mandar e receber a grade ---------- */
-const compacta = (p, st, rod) => ({
-  st, rod, dur: p.dur || TEMPO_ONLINE, n: p.n, tema: p.tema, nv: p.nv, g: p.grade.join(''),
-  pal: p.pal.map(w => [w.label, w.r, w.c, w.er, w.ec, ...(w.p ? [1] : [])]),
-});
-
-/* a palavra precisa mesmo estar na grade; a quebrada só diz onde começa e termina */
-function existe(w, g, n) {
-  const dentro = v => Number.isInteger(v) && v >= 0 && v < n;
-  if (![w.r, w.c, w.er, w.ec].every(dentro)) return false;
-  if (w.p) return g[w.r * n + w.c] === w.key[0] && g[w.er * n + w.ec] === w.key.at(-1);
-  const dr = Math.abs(w.er - w.r), dc = Math.abs(w.ec - w.c);
-  return (!dr || !dc || dr === dc) && linha([w.r, w.c], [w.er, w.ec]).map(([r, c]) => g[r * n + c]).join('') === w.key;
-}
-
-/* confere tudo que vem do outro lado antes de usar */
-export function abreGrade(j) {
-  const n = +j.n, g = String(j.g || '');
-  if (!Number.isInteger(n) || n < 6 || n > 15 || g.length !== n * n || !/^[A-Z]+$/.test(g) || !Array.isArray(j.pal)) return null;
-  const pal = j.pal.slice(0, 40).filter(Array.isArray)
-    .map(([l, r, c, er, ec, p]) => ({ label: limpa(l, 20), key: chave(limpa(l, 20)), r: +r, c: +c, er: +er, ec: +ec, p: !!p }))
-    .filter((w, i, todas) => w.key.length >= 3 && existe(w, g, n) && todas.findIndex(x => x.key === w.key) === i);
-  if (!pal.length) return null;
-  return {
-    n, pal, tema: limpa(j.tema, 20), nv: NIVEIS[j.nv] ? +j.nv : 1,
-    dur: Math.max(60000, Math.min(600000, +j.dur || TEMPO_ONLINE)),
-    grade: Array.from({ length: n }, (_, i) => g.slice(i * n, i * n + n)),
-  };
-}
 
 function publica() {
   if (!SALA || !SALA.rede) return Promise.resolve();
@@ -68,6 +35,12 @@ function publica() {
 }
 const atualiza = () => publica().catch(() => {});
 
+/* você e quem criou a sala nunca ficam de fora do limite */
+const quemCabe = pessoas => {
+  const garantido = p => souEu(p) || dados(p).host;
+  return [...pessoas.filter(garantido), ...pessoas.filter(p => !garantido(p))].slice(0, MAXIMO_DE_PESSOAS);
+};
+
 /* ---------- entrar e sair ---------- */
 export async function entra(cod, dono) {
   const nome = $('nome').value.trim().slice(0, 14);
@@ -77,15 +50,26 @@ export async function entra(cod, dono) {
   botoes.forEach(b => { b.disabled = true; });
   try {
     const rede = await entraNaRede('sala-' + cod.toLowerCase());
-    const S = SALA = { cod, dono, rede, idDono: null, jogo: dono ? { st: 'espera', rod: 0 } : null, rodada: 0, fim: 0, pessoas: [], placar: Object.create(null), viuDono: dono, visto: null };
+    const S = SALA = {
+      cod, dono, rede, idDono: null, viuDono: dono, visto: null,
+      jogo: dono ? { st: 'espera', rod: 0 } : null, rodada: 0, fim: 0,
+      pessoas: [], placar: Object.create(null),
+    };
     $('salaCod').textContent = cod;
     $('salaGente').innerHTML = '';
     $('salaTxt').textContent = dono ? 'Mande o código e espere alguém entrar.' : 'Procurando a sala…';
     $('bComecar').hidden = $('salaCfg').hidden = !dono;
     await publica();
     tela('sala');
-    S.paraDeOuvir = rede.ouve(pessoas => { if (SALA === S) { S.pessoas = pessoas.filter(p => souEu(p) || dados(p).host).concat(pessoas.filter(p => !souEu(p) && !dados(p).host)).slice(0, MAXIMO_DE_PESSOAS); processa(); } },
-      () => { if (SALA === S) { sairDoJogo(); aviso('A conexão com a sala caiu.'); } });
+    S.paraDeOuvir = rede.ouve(pessoas => {
+      if (SALA !== S) return;
+      S.pessoas = quemCabe(pessoas);
+      processa();
+    }, () => {
+      if (SALA !== S) return;
+      sairDoJogo();
+      aviso('A conexão com a sala caiu.');
+    });
     if (!dono) S.procura = setTimeout(() => {
       if (SALA !== S || S.viuDono) return;
       saiDaSala();
@@ -135,7 +119,8 @@ function processa() {
 /* convidado: acompanha quem criou a sala. Devolve true se uma rodada começou agora. */
 function segueDono(S) {
   /* depois de achar quem criou a sala, só obedece a essa pessoa: outro convidado não consegue se passar por ela */
-  const donos = S.pessoas.filter(p => dados(p).host && dados(p).jogo && !souEu(p)), dono = S.idDono ? donos.find(p => p.peer === S.idDono) : donos[0];
+  const donos = S.pessoas.filter(p => dados(p).host && dados(p).jogo && !souEu(p));
+  const dono = S.idDono ? donos.find(p => p.peer === S.idDono) : donos[0];
   if (!dono) {
     if (S.viuDono && !S.donoSumiu) S.donoSumiu = setTimeout(() => {
       if (SALA === S) { sairDoJogo(); aviso('Quem criou a sala saiu.'); }
@@ -149,7 +134,9 @@ function segueDono(S) {
   if (!S.viuDono) {
     S.viuDono = true;
     S.visto = jogo.st === 'espera' ? 0 : rodada;
-    $('salaTxt').textContent = S.visto ? 'Eles estão no meio de uma partida. Você entra na próxima.' : `Esperando ${nomeDe(dono)} começar…`;
+    $('salaTxt').textContent = S.visto
+      ? 'Eles estão no meio de uma partida. Você entra na próxima.'
+      : `Esperando ${nomeDe(dono)} começar…`;
   }
   const p = jogo.st === 'jogando' && rodada !== S.visto && abreGrade(jogo);
   if (!p) return false;
@@ -159,20 +146,9 @@ function segueDono(S) {
 }
 
 /* ---------- placar e resultado ---------- */
-/* guarda o último placar de cada um: quem cai ou sai continua aparecendo no resultado */
-function classificacao() {
-  const G = partida();
-  for (const p of SALA.pessoas) {
-    const d = dados(p);
-    if (!souEu(p) && d.nome && +d.rodada === SALA.rodada) SALA.placar[p.peer] = { nome: nomeDe(p), achou: Math.min(G.pal.length, +d.achou || 0), fim: +d.fim || 0 };
-  }
-  return [{ nome: 'Você', achou: G.achou.length, fim: SALA.fim, eu: true }, ...Object.values(SALA.placar)]
-    .sort((a, b) => b.achou - a.achou || (a.fim || 9e15) - (b.fim || 9e15));
-}
-
 function mostraPlacar() {
-  const G = partida(), lista = classificacao();
-  $('rivais').innerHTML = lista.map(j => `<span class="${j.eu ? 'eu' : ''}">${escapa(j.nome)} ${j.achou}</span>`).join('');
+  const G = partida(), lista = classificacao(SALA, G);
+  desenhaPlacar(lista);
   if (!G.fim && lista.some(j => !j.eu && j.achou >= G.pal.length)) terminaRodada();
   else if (G.fim && $('dFim').open) mostraResultado(lista);
 }
@@ -187,14 +163,12 @@ export function terminaRodada() {
   /* dá tempo de chegar o placar final de todo mundo */
   setTimeout(() => {
     if (partida() !== G || !SALA) return;
-    const lista = classificacao(), venceu = lista[0].eu && lista.length > 1 && !empatou(lista);
+    const lista = classificacao(SALA, G), venceu = lista[0].eu && lista.length > 1 && !empatou(lista);
     G.carimbos = anotaPartida(G, { venceu });
     mostraResultado(lista);
     if (venceu) { som.venceu(); setTimeout(confete, 250); } else som.perdeu();
   }, 1200);
 }
-
-const empatou = ([a, b]) => !!b && a.achou === b.achou && !a.fim && !b.fim;
 
 function mostraResultado(lista) {
   const G = partida(), [primeiro] = lista;

@@ -2,10 +2,16 @@
 .cabeca { background: var(--ceu); border-bottom: 3px solid var(--tinta); }
 .cabeca div, main, .pe { max-width: 720px; margin: 0 auto; padding-inline: 18px; }
 .cabeca div { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 12px; }
-.cabeca a { font: 900 24px/.9 "Libre Franklin", sans-serif; text-transform: uppercase; text-decoration: none; color: inherit; }
+.cabeca a {
+  font: 900 24px/.9 "Libre Franklin", sans-serif; text-transform: uppercase; text-decoration: none;
+  color: inherit;
+}
 .cabeca .jogar { background: var(--botao); color: var(--no-botao); font-size: 19px; padding: 14px 20px; }
 main { padding-block: 34px 44px; font-size: 17px; line-height: 1.6; }
-main h1 { font: 900 clamp(38px, 9vw, 60px)/.95 "Libre Franklin", sans-serif; text-transform: uppercase; margin-bottom: 18px; }
+main h1 {
+  font: 900 clamp(38px, 9vw, 60px)/.95 "Libre Franklin", sans-serif; text-transform: uppercase;
+  margin-bottom: 18px;
+}
 main h2 { margin: 38px 0 10px; font-size: 26px; }
 main p, main ul, main ol { margin-bottom: 14px; }
 main ul, main ol { padding-left: 22px; list-style: disc; }
@@ -14,7 +20,10 @@ main li { margin-bottom: 6px; padding-left: 4px; }
 main a { color: inherit; font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
 main table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
 main th, main td { text-align: left; padding: 9px 8px 9px 0; border-bottom: 2.5px dotted #1212126b; }
-.exemplo { display: block; width: min(100%, 330px); margin: 22px auto 8px; border: 2px solid var(--tinta); outline: 1.5px solid var(--tinta); outline-offset: 3px; }
+.exemplo {
+  display: block; width: min(100%, 330px); margin: 22px auto 8px; border: 2px solid var(--tinta);
+  outline: 1.5px solid var(--tinta); outline-offset: 3px;
+}
 .exemplo text { font: 700 11px "Libre Franklin", sans-serif; text-anchor: middle; fill: var(--tinta); }
 .legenda { text-align: center; font: 400 23px/1.2 var(--letra-caneta); color: var(--caneta); }
 .pe { padding-block: 20px 34px; border-top: 2px solid var(--tinta); }
